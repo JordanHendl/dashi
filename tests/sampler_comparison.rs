@@ -9,6 +9,16 @@ use serial_test::serial;
 #[test]
 #[serial]
 fn comparison_sampler_filters_depth_comparisons() {
+    comparison_sampler(Format::D24S8);
+}
+
+#[test]
+#[serial]
+fn float_depth_attachment_can_be_cleared_sampled_and_read_back() {
+    comparison_sampler(Format::D32F);
+}
+
+fn comparison_sampler(format: Format) {
     let mut ctx = ValidationContext::headless(&Default::default()).unwrap();
 
     let src = ctx
@@ -16,7 +26,7 @@ fn comparison_sampler_filters_depth_comparisons() {
             debug_name: "volume_src",
             dim: [2, 1, 1],
             mip_levels: 1,
-            format: Format::D24S8,
+            format,
             ..Default::default()
         })
         .unwrap();
@@ -160,7 +170,7 @@ void main() {
         subpasses: &[SubpassDescription {
             color_attachments: &[],
             depth_stencil_attachment: Some(&AttachmentDescription {
-                format: Format::D24S8,
+                format,
                 ..Default::default()
             }),
             subpass_dependencies: &[],

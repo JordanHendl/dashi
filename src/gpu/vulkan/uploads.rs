@@ -137,7 +137,7 @@ impl VulkanContext {
             .ok_or(GPUError::SlotError())?
             .info;
         if info.samples != SampleCount::S1
-            || info.format == Format::D24S8
+            || info.format.is_depth()
             || region.range.level_count != 1
             || region.range.layer_count == 0
             || region.range.base_mip >= info.mip_levels

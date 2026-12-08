@@ -74,7 +74,7 @@ fn image_usage(info: &ImageInfo) -> Result<vk::ImageUsageFlags> {
         || info.mip_levels != 1
         || info.samples != SampleCount::S1
         || info.cube_compatible
-        || info.format == Format::D24S8
+        || info.format.is_depth()
     {
         return Err(invalid("External images require nonempty 2D single-layer, single-mip, single-sample color images"));
     }

@@ -180,6 +180,18 @@ pub enum Format {
     RGBA32F,
     D24S8,
     RGBA32Uint,
+    D32F,
+}
+
+impl Format {
+    pub fn is_depth(self) -> bool { matches!(self, Self::D24S8 | Self::D32F) }
+    pub fn aspect(self) -> AspectMask {
+        match self {
+            Self::D24S8 => AspectMask::DepthStencil,
+            Self::D32F => AspectMask::Depth,
+            _ => AspectMask::Color,
+        }
+    }
 }
 
 #[repr(C)]

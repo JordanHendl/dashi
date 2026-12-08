@@ -14,6 +14,7 @@ pub enum Format {
     BGRA8Unorm,
     D24S8,
     RGBA32Uint,
+    D32F,
 }
 
 #[derive(Debug, Copy, Clone, PartialEq, Eq, Hash)]

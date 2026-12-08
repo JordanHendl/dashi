@@ -1,6 +1,7 @@
 #![allow(deprecated)]
 mod mesh;
 mod subgroup;
+mod depth;
 
 mod allocation;
 mod error;
@@ -2406,14 +2407,14 @@ impl VulkanContext {
                     "3D images must use SampleCount::S1".to_string(),
                 ));
             }
-            if info.format == Format::D24S8 {
+            if info.format.is_depth() {
                 return Err(GPUError::LibraryError(
                     "3D depth/stencil images are not supported".to_string(),
                 ));
             }
         }
 
-        if info.format == Format::D24S8 {
+        if info.format.is_depth() {
             base_usage_flags = base_usage_flags | vk::ImageUsageFlags::DEPTH_STENCIL_ATTACHMENT;
         } else {
             if !is_3d {
@@ -4334,11 +4335,7 @@ impl VulkanContext {
                 };
 
                 let image = self.make_image(&image_info)?;
-                let aspect = if attachment_cfg.description.format == Format::D24S8 {
-                    AspectMask::DepthStencil
-                } else {
-                    AspectMask::Color
-                };
+                let aspect = attachment_cfg.description.format.aspect();
 
                 targets.color_attachments[attachment_idx] = Some(RenderPassAttachmentInfo {
                     name: Some(debug_name),
@@ -4376,7 +4373,7 @@ impl VulkanContext {
                     view: ImageView {
                         img: image,
                         range: Default::default(),
-                        aspect: AspectMask::DepthStencil,
+                        aspect: depth_cfg.description.format.aspect(),
                         view_type: ImageViewType::Type2D,
                     },
                     clear_value: depth_cfg.clear_value,
@@ -4467,7 +4464,7 @@ impl VulkanContext {
                 | vk::ImageUsageFlags::TRANSFER_SRC
                 | vk::ImageUsageFlags::SAMPLED;
 
-            if matches!(fmt, Format::D24S8) {
+            if fmt.is_depth() {
                 usage |= vk::ImageUsageFlags::DEPTH_STENCIL_ATTACHMENT;
             } else {
                 usage |= vk::ImageUsageFlags::COLOR_ATTACHMENT;
