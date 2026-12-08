@@ -4,7 +4,7 @@ impl VulkanContext {
     /// Allocation requirement for a single-level sampled 2D page, without allocating memory.
     /// Matches make_image with one layer, no storage usage, and one sample.
     pub fn sampled_page_allocation_bytes(&self, extent: [u32; 2], format: Format) -> Result<u64> {
-        if extent.contains(&0) || format == Format::D24S8 {
+        if extent.contains(&0) || format.is_depth() {
             return Err(GPUError::LibraryError(
                 "Invalid sampled page extent or format".into(),
             ));

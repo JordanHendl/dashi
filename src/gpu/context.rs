@@ -432,6 +432,16 @@ impl Context {
 }
 
 impl Context {
+    /// Whether a sampled depth attachment supports the requested sample count.
+    pub fn supports_depth_format(&self, format: crate::Format, samples: crate::SampleCount) -> bool {
+        match &self.backend {
+            #[cfg(feature = "vulkan")]
+            ContextBackend::Vulkan(ctx) => ctx.supports_depth_format(format, samples),
+            #[cfg(feature = "webgpu")]
+            ContextBackend::WebGpu(_) => false,
+        }
+    }
+
     /// Whether compute shaders support subgroup election and arithmetic reductions.
     /// Query at pipeline initialization; this does not imply a fixed subgroup size.
     pub fn supports_compute_subgroup_arithmetic(&self) -> bool {

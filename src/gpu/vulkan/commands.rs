@@ -55,11 +55,7 @@ fn queue_family_index(ctx: &VulkanContext, ty: QueueType) -> u32 {
 }
 
 fn image_aspect_for_format(format: crate::gpu::Format) -> vk::ImageAspectFlags {
-    if format == crate::gpu::Format::D24S8 {
-        vk::ImageAspectFlags::DEPTH | vk::ImageAspectFlags::STENCIL
-    } else {
-        vk::ImageAspectFlags::COLOR
-    }
+    format.aspect().into()
 }
 fn clear_value_to_vk(cv: &ClearValue) -> vk::ClearValue {
     match cv {
